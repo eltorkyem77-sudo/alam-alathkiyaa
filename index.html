@@ -1,275 +1,144 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#78bd69">
+<meta name="theme-color" content="#83c96f">
 <title>عالم الأذكياء 3D</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#86c96d;font-family:Tahoma,Arial,sans-serif}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;top:9px;right:9px;left:9px;z-index:3;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.pill{background:#174b35ed;color:#fff;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:bold}
-#hint{position:fixed;top:55px;left:50%;transform:translateX(-50%);z-index:3;background:#174b35eF;color:#fff;padding:9px 13px;border-radius:18px;font-size:12px;white-space:nowrap;pointer-events:none}
-#joy{position:fixed;left:17px;bottom:20px;width:132px;height:132px;border:3px solid #ffffffb0;border-radius:50%;background:#ffffff3b;z-index:4;touch-action:none}
-#knob{position:absolute;left:38px;top:38px;width:50px;height:50px;border-radius:50%;background:#fff;border:3px solid #398b50}
-#look{position:fixed;right:0;top:100px;width:48%;height:55%;z-index:2;touch-action:none}
-#talk{position:fixed;right:18px;bottom:42px;z-index:5;display:none;border:0;border-radius:17px;background:#ffd34d;padding:15px 20px;font-size:16px;font-weight:bold;color:#493900}
-#panel{position:fixed;z-index:8;display:none;bottom:10px;left:10px;right:10px;background:#fff;color:#244b35;border-radius:20px;padding:17px;max-height:62vh;overflow:auto;box-shadow:0 5px 25px #0006}
-#panel h2{font-size:19px;color:#287a45;margin:0 0 8px}
-#panel p{line-height:1.8}
-.answer{display:block;width:100%;border:0;border-radius:12px;background:#e7f4e8;color:#174b35;padding:13px;margin:8px 0;font-size:16px;font-weight:bold}
-#close{width:100%;border:0;border-radius:12px;background:#174b35;color:white;padding:12px;font-size:15px}
-#start{position:fixed;inset:0;z-index:10;background:#163f2eeF;color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px}
-#start button{border:0;border-radius:16px;background:#ffd34d;padding:15px 25px;font-weight:bold;font-size:18px;color:#493900}
-#toast{position:fixed;z-index:6;top:105px;left:50%;transform:translateX(-50%);display:none;background:#fff4c7;color:#584500;padding:10px 15px;border-radius:14px;font-weight:bold}
-.small{font-size:12px;line-height:1.8;opacity:.9}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd77e;font-family:Tahoma,Arial,sans-serif}
+#game{position:fixed;inset:0;display:block}
+#hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+.pill{background:#075b43eF;color:#fff;border-radius:18px;padding:11px 15px;font-weight:bold;font-size:14px;box-shadow:0 4px 12px #174a3344}
+#hint{position:fixed;top:76px;left:50%;transform:translateX(-50%);max-width:90%;text-align:center;background:#075b43eF;color:white;padding:11px 18px;border-radius:22px;font-size:14px;z-index:5;pointer-events:none}
+#joystick{position:fixed;left:25px;bottom:28px;width:142px;height:142px;border:4px solid #ffffffaa;border-radius:50%;background:#ffffff22;z-index:6;touch-action:none}
+#knob{position:absolute;width:68px;height:68px;left:33px;top:33px;border-radius:50%;background:#fff;border:5px solid #27865d;box-shadow:0 3px 12px #174a3355}
+#look{position:fixed;right:0;bottom:0;width:58%;height:55%;z-index:4;touch-action:none}
+#interact{position:fixed;right:22px;bottom:30px;border:0;border-radius:50%;width:76px;height:76px;background:#ffcf4b;color:#4a3511;font-weight:bold;font-size:16px;box-shadow:0 5px 0 #d99e28;z-index:7;display:none}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90%,390px);background:#fffdf3;border:4px solid #e9b84e;border-radius:22px;padding:20px;text-align:center;z-index:10;box-shadow:0 12px 40px #0005;display:none}
+#panel h2{margin:0 0 10px;color:#176044}#panel p{line-height:1.7;margin:8px 0 15px}
+.answers{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.answers button,.close{border:0;border-radius:13px;padding:11px 16px;font-size:16px;font-weight:bold;background:#23865c;color:white}
+.close{background:#777;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:185px;transform:translateX(-50%);background:#173e30;color:white;padding:10px 16px;border-radius:18px;z-index:8;display:none;text-align:center;max-width:85%}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#9bd77e;color:#164b35;font-size:20px;font-weight:bold;z-index:20}
+@media(min-width:800px){#joystick{display:none}#look{display:none}#interact{right:30px;bottom:30px}#hint{font-size:16px}}
 </style>
 </head>
 <body>
-<div id="hud">
- <div class="pill">⭐ النقاط: <span id="score">0</span></div>
- <div class="pill">🧭 عالم الأذكياء 3D</div>
-</div>
-<div id="hint">حرّك العصا للمشي — اسحب يمين الشاشة للنظر حولك</div>
-<div id="joy"><div id="knob"></div></div>
-<div id="look" aria-label="منطقة تحريك النظر"></div>
-<button id="talk">💬 اتكلم</button>
+<canvas id="game"></canvas>
+<div id="loading">جاري تجهيز عالم الأذكياء ثلاثي الأبعاد…</div>
+<div id="hud"><div class="pill">🎯 المهام: <span id="tasks">0</span>/12</div><div class="pill">⭐ النقاط: <span id="score">0</span></div></div>
+<div id="hint">استكشف العالم واقترب من الشخصيات للتحدث معها</div>
+<div id="joystick"><div id="knob"></div></div>
+<div id="look" aria-label="تحريك اتجاه النظر"></div>
+<button id="interact">تحدّث</button>
 <div id="toast"></div>
-<section id="panel">
- <h2 id="person"></h2><p id="question"></p><div id="answers"></div>
- <button id="close">إغلاق</button>
-</section>
-<div id="start">
- <div>
-  <h1>🌍 عالم الأذكياء 3D</h1>
-  <p>ادخل عالم ثلاثي الأبعاد بمنظور الشخص الأول، واتكلم مع الناس واتعلم معاهم.</p>
-  <p class="small">على الموبايل: العصا للمشي، واسحب في الناحية اليمين عشان تلف وتبص حواليك.</p>
-  <button id="enter">ابدأ اللعب</button>
- </div>
+<div id="panel">
+  <h2 id="npcTitle">أهلاً بك!</h2>
+  <p id="npcText"></p>
+  <div class="answers" id="answers"></div>
+  <button class="close" id="close">إغلاق</button>
 </div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const $=id=>document.getElementById(id);
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bd9f3);
-scene.fog=new THREE.Fog(0x9bd9f3,28,95);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,180);
-camera.position.set(0,1.65,8);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const canvas=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bd9f2);
+scene.fog=new THREE.Fog(0x9bd9f2,28,95);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,150);
+camera.position.set(0,1.65,7);
+const hemi=new THREE.HemisphereLight(0xffffff,0x70945a,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x63814d,2.0));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
-scene.add(sun);
-
-const mat=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
-const grass=mat(0x75bd5d),pathMat=mat(0xd9c28d),wall=mat(0xe8c779),roof=mat(0xb96d4b),glass=mat(0x8bd7ec),wood=mat(0x87552f),leaf=mat(0x2d843e),trunk=mat(0x80502c);
-function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-function ground(w,d,m,x=0,z=0){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,0,z);o.receiveShadow=true;scene.add(o);return o}
-ground(100,100,grass);
-const road=ground(100,5,pathMat,0,0);road.position.y=.012;
-const cross=ground(5,100,pathMat,0,0);cross.position.y=.014;
-
-// تفاصيل العالم
-for(let i=0;i<45;i++){
- const x=(Math.sin(i*91.7)*.5+.5)*88-44;
- const z=(Math.cos(i*37.3)*.5+.5)*88-44;
- if(Math.abs(x)<5||Math.abs(z)<5)continue;
- const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,1.1,7),trunk);t.position.set(x,.55,z);t.castShadow=true;scene.add(t);
- const crown=new THREE.Mesh(new THREE.SphereGeometry(.85,10,8),leaf);crown.position.set(x,1.55,z);crown.castShadow=true;scene.add(crown);
-}
-function building(x,z,color,label){
- box(5,2.7,4,mat(color),x,1.35,z);
- const r=new THREE.Mesh(new THREE.ConeGeometry(3.7,1.8,4),roof);r.position.set(x,3.55,z);r.rotation.y=Math.PI/4;r.castShadow=true;scene.add(r);
- box(.9,1.7,.12,wood,x, .85,z+2.06);
- box(1, .8,.13,glass,x-1.5,1.75,z+2.07);
- box(1, .8,.13,glass,x+1.5,1.75,z+2.07);
- const c=document.createElement('canvas');c.width=512;c.height=128;
- const g=c.getContext('2d');g.fillStyle='#174b35';g.fillRect(0,0,512,128);
- g.fillStyle='white';g.font='bold 54px Tahoma';g.textAlign='center';g.fillText(label,256,82);
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.5,1.05),new THREE.MeshBasicMaterial({map:tex}));
- sign.position.set(x,3.1,z+2.12);scene.add(sign);
-}
-building(-13,-12,0xe7c16c,'المدرسة');
-building(13,-13,0xececec,'المستشفى');
-building(-14,13,0xd9a4d9,'مركز الفن');
-building(14,13,0xe5aa65,'السوق');
-
-// بحيرة
-const lake=new THREE.Mesh(new THREE.CircleGeometry(5,40),mat(0x55bce0,.25));lake.rotation.x=-Math.PI/2;lake.position.set(28,.03,-25);scene.add(lake);
-
-// شخصية بشرية مجسمة مبسطة بأطراف متحركة
-function makeHuman(x,z,shirtColor,skinColor,name,role){
+const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const green=mat(0x75c968), pathMat=mat(0xe8d39a), wood=mat(0x87502d), roofMat=mat(0xb85d43), wall=mat(0xf0c96f), glass=mat(0x80d9ec), leaf=mat(0x248b50), leaf2=mat(0x36a95b), skin=mat(0xffc58e), shirt=mat(0x318bd0), pants=mat(0x344b79), white=mat(0xffffff), black=mat(0x202020);
+function box(w,h,d,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function sphere(r,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function ground(w,d,x,z,material){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);m.rotation.x=-Math.PI/2;m.position.set(x,-.04,z);m.receiveShadow=true;scene.add(m);return m}
+ground(120,120,0,0,green);
+// winding paths
+ground(7,100,0,0,pathMat);ground(100,6,0,-2,pathMat);
+for(let z=-42;z<45;z+=5)box(.13,.025,.9,mat(0xc7b27d),0,.005,z);
+for(let x=-45;x<48;x+=5)box(.9,.025,.13,mat(0xc7b27d),x,.006,-2);
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.24*s,1.5*s,8),wood);trunk.position.y=.75*s;trunk.castShadow=true;g.add(trunk);const a=new THREE.Mesh(new THREE.SphereGeometry(.85*s,14,12),leaf);a.position.y=1.9*s;a.castShadow=true;g.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(.55*s,12,10),leaf2);b.position.set(.35*s,2.25*s,.15*s);g.add(b)}
+for(let i=0;i<24;i++){let x=(i%2?1:-1)*(6+Math.random()*20),z=-40+i*3.4;tree(x,z,.7+Math.random()*.5)}
+// house and playground landmarks
+function house(x,z,color=0xf0c96f){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(8,4.4,6,mat(color),0,2.2,0,g);const roof=new THREE.Mesh(new THREE.ConeGeometry(5.8,2.6,4),roofMat);roof.rotation.y=Math.PI/4;roof.position.set(0,5.5,0);roof.scale.set(1,1,.85);roof.castShadow=true;g.add(roof);box(1.3,2.3,.18,wood,0,1.15,3.08,g);for(const wx of [-2.5,2.5]){box(1.25,1.2,.16,glass,wx,2.8,3.08,g);box(1.4,.12,.2,white,wx,2.8,3.18,g);box(.12,1.3,.2,white,wx,2.8,3.18,g)}}
+house(-11,-13);house(12,-23,0xf3a96f);house(-15,15,0xe7b8dc);
+function bench(x,z){box(2,.18,.55,wood,x,.65,z);for(const dx of [-.7,.7])box(.15,.65,.15,wood,x+dx,.3,z)}
+bench(8,5);bench(-8,9);
+// simple flower dots
+for(let i=0;i<55;i++){const x=(Math.random()-.5)*45,z=(Math.random()-.5)*55;if(Math.abs(x)>4) sphere(.07,mat([0xff85c8,0xffdf64,0xffffff][i%3]),x,.08,z)}
+// First-person avatar arms visible at bottom of view
+const arms=new THREE.Group();camera.add(arms);scene.add(camera);
+for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.55,4,8),shirt);arm.position.set(side*.42,-.48,-.72);arm.rotation.z=side*.38;arm.castShadow=true;arms.add(arm);const hand=sphere(.13,skin,side*.47,-.83,-.72,arms)}
+// Full-body cartoon NPCs with animated arms and legs
+const npcs=[];
+function makeNPC(name,x,z,shirtColor,dialogue,choices){
  const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
- const skin=mat(skinColor),shirt=mat(shirtColor),pants=mat(0x304a72),shoe=mat(0x292b31),hair=mat(0x30251f),white=mat(0xffffff),iris=mat(0x282b35);
- function sphere(parent,r,m,px,py,pz,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(px,py,pz);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
- function limb(parent,a,b,r1,r2,m){const v=new THREE.Vector3().subVectors(b,a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),10),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;parent.add(o);return o}
- // جسم ورقبة ورأس
- const torso=new THREE.Group();torso.position.y=1.25;root.add(torso);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,5,10),shirt);body.position.y=.12;body.castShadow=true;torso.add(body);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.2,12),skin);neck.position.y=.58;torso.add(neck);
- const head=new THREE.Group();head.position.y=.92;torso.add(head);
- sphere(head,.37,skin,0,.05,0,1,.98,.9);
- // شعر
- sphere(head,.34,hair,0,.28,-.04,1,.48,1);
- // عينان واضحتان
- for(const ex of [-.135,.135]){
-  sphere(head,.075,white,ex,.08,.315,1,1,.5);
-  sphere(head,.036,iris,ex,.08,.35,1,1,.5);
-  sphere(head,.014,white,ex-.012,.095,.371);
+ const bodyMat=mat(shirtColor), legMat=mat(0x344b79), head=sphere(.34,skin,0,1.48,0,root);
+ sphere(.045,white,-.12,1.53,.29,root);sphere(.045,white,.12,1.53,.29,root);
+ sphere(.02,black,-.12,1.53,.33,root);sphere(.02,black,.12,1.53,.33,root);
+ const hair=sphere(.35,mat(0x49301f),0,1.72,-.03,root);hair.scale.set(1,.48,1);
+ const body=box(.62,.72,.32,bodyMat,0,.88,0,root);
+ const limbs=[];
+ for(const s of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(s*.39,1.12,0);root.add(arm);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.43,4,8),bodyMat);upper.position.y=-.24;arm.add(upper);
+  const hand=sphere(.105,skin,0,-.51,.02,arm);limbs.push({mesh:arm,phase:s});
+  const leg=new THREE.Group();leg.position.set(s*.18,.52,0);root.add(leg);
+  const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,8),legMat);lower.position.y=-.25;leg.add(lower);limbs.push({mesh:leg,phase:s+2});
  }
- // ابتسامة بسيطة
- const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,18,Math.PI),mat(0x713f35));
- smile.position.set(0,-.09,.33);smile.rotation.z=Math.PI;head.add(smile);
- // الذراعان بمفاصل
- const arms=[];
- for(const side of [-1,1]){
-  const pivot=new THREE.Group();pivot.position.set(side*.39,.42,0);torso.add(pivot);
-  limb(pivot,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.06,-.43,0),.12,.095,shirt);
-  const elbow=new THREE.Group();elbow.position.set(side*.06,-.43,0);pivot.add(elbow);
-  limb(elbow,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.025,-.38,.015),.085,.065,skin);
-  sphere(elbow,.095,skin,side*.025,-.39,.02);
-  arms.push(pivot);
- }
- // الرجلان من الورك مع مفصل ركبة
- const legs=[];
- for(const side of [-1,1]){
-  const hip=new THREE.Group();hip.position.set(side*.18,-.22,0);root.add(hip);
-  limb(hip,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.43,0),.14,.105,pants);
-  const knee=new THREE.Group();knee.position.set(0,-.43,0);hip.add(knee);
-  limb(knee,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.43,.015),.095,.075,pants);
-  boxOn(knee,.2,.11,.34,shoe,0,-.43,.08);
-  legs.push(hip);
- }
- function boxOn(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
- const badgeCanvas=document.createElement('canvas');badgeCanvas.width=512;badgeCanvas.height=100;
- const bc=badgeCanvas.getContext('2d');bc.fillStyle='#174b35';bc.fillRect(0,0,512,100);bc.fillStyle='white';bc.font='bold 48px Tahoma';bc.textAlign='center';bc.fillText(name,256,67);
- const label=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.43),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(badgeCanvas),transparent:true}));
- label.position.y=2.65;root.add(label);
- return {root,arms,legs,head,name,role,phase:Math.random()*6, label};
+ // small name marker
+ const marker=sphere(.10,mat(0xffd34d),0,2.18,0,root);marker.scale.set(1,.35,1);
+ npcs.push({name,root,dialogue,choices,limbs,phase:Math.random()*6});
 }
-const npcData=[
- ['المعلمة سارة','👩‍🏫',-4,-7,0xb94c65,0xd99c78,'كم عدد أيام الأسبوع؟',['خمسة','سبعة','عشرة'],1,'يا بطل، كام يوم في الأسبوع؟'],
- ['أحمد', '👦',7,-7,0x3687bc,0xc88963,'ما عاصمة مصر؟',['القاهرة','أسوان','طنطا'],0,'عارف عاصمة مصر إيه؟'],
- ['الدكتور كريم','👨‍⚕️',-7,7,0xeeeeee,0xb97857,'بأي عضو بنشوف؟',['الأذن','العين','اليد'],1,'بص يا بطل، إحنا بنشوف بإيه؟'],
- ['مريم','👧',8,7,0xd66d9e,0xe0ad87,'ما لون العشب غالباً؟',['أخضر','أزرق','أحمر'],0,'لون العشب إيه؟']
-];
-const npcs=npcData.map(d=>{const h=makeHuman(d[2],d[3],d[4],d[5],d[0],d[1]);h.q=d[6];h.answers=d[7];h.correct=d[8];h.greeting=d[9];return h;});
+makeNPC('نور',-3,-5,0xe85c91,'مرحباً! أنا نور. ما لون العشب؟',['أخضر','أزرق','أحمر'],0);
+makeNPC('آدم',5,-12,0x318bd0,'أهلاً! أي حيوان يقول مواء؟',['قطة','أسد','بطة'],0);
+makeNPC('ليلى',-8,6,0x9b68ce,'كم عدد العجلات في الدراجة؟',['اثنتان','ثلاث','أربع'],0);
+makeNPC('عمر',10,9,0x39a878,'أي هذه فاكهة؟',['تفاحة','كرسي','كتاب'],0);
+makeNPC('سلمى',-18,-2,0xe99c38,'ماذا نقول عندما يساعدنا أحد؟',['شكراً','ابتعد','لا'],0);
+makeNPC('ياسين',17,-5,0x4f78cf,'أي حيوان يعيش في الماء؟',['سمكة','قطة','حصان'],0);
 
-// لاعب منظور أول: الكاميرا هي عين اللاعب، وتظهر اليدان أسفل الشاشة
-const hands=new THREE.Group();camera.add(hands);scene.add(camera);
-const handMat=mat(0xc88968),sleeve=mat(0x286b9d);
-for(const s of [-1,1]){
- const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.48,5,8),sleeve);
- arm.position.set(s*.43,-.48,-.68);arm.rotation.z=s*-.18;hands.add(arm);
- const palm=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),handMat);palm.position.set(s*.43,-.78,-.68);hands.add(palm);
- for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.025,.12,3,6),handMat);f.position.set(s*.43+(i-1.5)*.045,-.87,-.68);hands.add(f);}
-}
-camera.position.set(0,1.65,8);camera.rotation.order='YXZ';
-let yaw=0,pitch=0,moveX=0,moveY=0,walking=false,active=null,panelOpen=false,score=0,done=[];
-try{score=Number(localStorage.getItem('alam3_score'))||0;done=JSON.parse(localStorage.getItem('alam3_done')||'[]');if(!Array.isArray(done))done=[];}catch(e){}
-$('score').textContent=score;
-const keys={};
-function speak(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=.96;u.pitch=1.04;speechSynthesis.speak(u);}catch(e){}}
-function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800);}
-function nearestNPC(){
- active=null;let best=2.65;
- for(const n of npcs){const d=Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z);if(d<best){best=d;active=n;}}
- $('talk').style.display=active&&!panelOpen?'block':'none';
-}
-function openTalk(){
- if(!active||panelOpen)return;panelOpen=true;
- $('person').textContent=active.name;
- $('question').textContent=done.includes(active.name)?'إنت جاوبت على سؤالي قبل كده، برافو عليك! تعالى قابل باقي أصحابك.':active.greeting+' '+active.q;
- const wrap=$('answers');wrap.innerHTML='';
- if(!done.includes(active.name)){
-  active.answers.forEach((a,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=a;b.onclick=()=>answer(i);wrap.appendChild(b);});
- }else{const b=document.createElement('button');b.className='answer';b.textContent='⭐ برافو!';wrap.appendChild(b);}
- $('panel').style.display='block';$('talk').style.display='none';
- speak(active.greeting+' '+active.q);
-}
-function answer(i){
- if(!active)return;
- if(i===active.correct){
-  if(!done.includes(active.name)){done.push(active.name);score+=10;}
-  $('question').textContent='الله عليك! إجابة صح، كسبت 10 نقاط ⭐';
-  $('answers').innerHTML='<p>شاطر يا بطل! قابل شخصية جديدة وكمل استكشاف.</p>';
-  $('score').textContent=score;
-  try{localStorage.setItem('alam3_score',score);localStorage.setItem('alam3_done',JSON.stringify(done));}catch(e){}
-  speak('الله عليك! إجابة صح. شاطر يا بطل!');
- }else{$('question').textContent='مش مشكلة، جرّب تاني وفكر براحتك.';speak('مش مشكلة، جرّب تاني يا بطل.');}
-}
-function closePanel(){panelOpen=false;$('panel').style.display='none';}
-$('talk').onclick=openTalk;$('close').onclick=closePanel;
-
-// عصا الحركة
-const stick=$('joy'),knob=$('knob');let dragging=false;
-function joyMove(e){const r=stick.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const m=42,d=Math.hypot(x,y);if(d>m){x=x/d*m;y=y/d*m;}moveX=x/m;moveY=y/m;knob.style.left=(41+x)+'px';knob.style.top=(41+y)+'px';}
-function joyEnd(){dragging=false;moveX=moveY=0;knob.style.left='38px';knob.style.top='38px';}
-stick.onpointerdown=e=>{dragging=true;stick.setPointerCapture(e.pointerId);joyMove(e);};
-stick.onpointermove=e=>{if(dragging)joyMove(e);};stick.onpointerup=joyEnd;stick.onpointercancel=joyEnd;
-
-// السحب للنظر حولك
-const look=$('look');let looking=false,lastX=0,lastY=0;
-look.onpointerdown=e=>{looking=true;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId);};
-look.onpointermove=e=>{if(!looking||panelOpen)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.0045;pitch=Math.max(-1.05,Math.min(1.05,pitch-dy*.004));};
-look.onpointerup=()=>looking=false;look.onpointercancel=()=>looking=false;
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+let score=0,taskCount=0,active=null,moveX=0,moveY=0,lookX=0,lookY=0,yaw=0,pitch=0;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='e'||e.key==='Enter')tryInteract()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-
-let last=performance.now(),walkTime=0;
-function animate(now){
- requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.04);last=now;
- let forward=-moveY,side=moveX;
- if(keys.w||keys.arrowup)forward+=1;if(keys.s||keys.arrowdown)forward-=1;
- if(keys.a||keys.arrowleft)side-=1;if(keys.d||keys.arrowright)side+=1;
- const len=Math.hypot(forward,side);if(len>1){forward/=len;side/=len;}
- walking=Math.abs(forward)+Math.abs(side)>.05&&!panelOpen;
- if(!panelOpen){
-  const speed=4.2*dt;
-  const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
-  const rx=Math.cos(yaw),rz=-Math.sin(yaw);
-  camera.position.x+= (fx*forward+rx*side)*speed;
-  camera.position.z+= (fz*forward+rz*side)*speed;
-  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-46,46);
-  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-46,46);
- }
- camera.rotation.y=yaw;camera.rotation.x=pitch;
- walkTime+=dt*(walking?10:2);
- hands.position.y=walking?Math.sin(walkTime)*.025:0;
- hands.rotation.x=walking?Math.sin(walkTime)*.025:0;
- for(const n of npcs){
-  const moving=walking&&active===n;
-  const swing=Math.sin(now*.006+n.phase)*(moving?.55:.025);
-  n.legs[0].rotation.x=swing;n.legs[1].rotation.x=-swing;
-  n.arms[0].rotation.x=-swing*.8;n.arms[1].rotation.x=swing*.8;
-  n.head.rotation.y=Math.sin(now*.001+n.phase)*.08;
-  n.label.lookAt(camera.position);
- }
- nearestNPC();
- renderer.render(scene,camera);
+const joystick=document.querySelector('#joystick'),knob=document.querySelector('#knob');let joyId=null;
+joystick.addEventListener('pointerdown',e=>{joyId=e.pointerId;joystick.setPointerCapture(joyId);moveJoy(e)});
+joystick.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
+function moveJoy(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=48;if(l>max){dx=dx/l*max;dy=dy/l*max}knob.style.transform=`translate(${dx}px,${dy}px)`;moveX=dx/max;moveY=dy/max}
+function resetJoy(){joyId=null;moveX=moveY=0;knob.style.transform='translate(0,0)'}
+joystick.addEventListener('pointerup',resetJoy);joystick.addEventListener('pointercancel',resetJoy);
+const look=document.querySelector('#look');let lookId=null,lastX=0,lastY=0;
+look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(lookId)});
+look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.005;pitch=Math.max(-.65,Math.min(.65,pitch-dy*.004)});
+look.addEventListener('pointerup',()=>lookId=null);look.addEventListener('pointercancel',()=>lookId=null);
+const panel=document.querySelector('#panel'),answers=document.querySelector('#answers'),interact=document.querySelector('#interact'),toast=document.querySelector('#toast');
+function showToast(t){toast.textContent=t;toast.style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.style.display='none',2100)}
+function tryInteract(){if(active){openNPC(active);return}let nearest=null,dist=3.4;for(const n of npcs){const d=Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z);if(d<dist){dist=d;nearest=n}}if(nearest)openNPC(nearest);else showToast('اقترب من إحدى الشخصيات أولاً')}
+function openNPC(n){active=n;document.querySelector('#npcTitle').textContent='⭐ '+n.name;document.querySelector('#npcText').textContent=n.dialogue;answers.innerHTML='';n.choices.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{if(i===0){score+=10;taskCount=Math.min(12,taskCount+1);document.querySelector('#score').textContent=score;document.querySelector('#tasks').textContent=taskCount;document.querySelector('#npcText').textContent='أحسنت! إجابة صحيحة. ⭐';answers.innerHTML='';showToast('رائع! حصلت على 10 نقاط')}else{document.querySelector('#npcText').textContent='حاول مرة أخرى، أنت تستطيع!';showToast('حاول مرة أخرى')} };answers.appendChild(b)});panel.style.display='block';interact.style.display='none'}
+function closePanel(){panel.style.display='none';active=null}
+document.querySelector('#close').onclick=closePanel;interact.onclick=tryInteract;
+function update(dt,t){let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-moveY;let strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;const len=Math.hypot(forward,strafe);if(len>1){forward/=len;strafe/=len}
+ const speed=5.2;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*strafe)*speed*dt;camera.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*strafe)*speed*dt;
+ camera.position.x=Math.max(-38,Math.min(38,camera.position.x));camera.position.z=Math.max(-48,Math.min(48,camera.position.z));camera.position.y=1.65;
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ arms.position.y=Math.sin(t*10)*Math.min(1,len)*.035;
+ let near=false;for(const n of npcs){const d=Math.hypot(n.root.position.x-camera.position.x,n.root.position.z-camera.position.z);if(d<3.4){near=true;document.querySelector('#hint').textContent='اقتربت من '+n.name+' — اضغط تحدّث';}n.limbs.forEach(l=>{l.mesh.rotation.x=Math.sin(t*3+n.phase+l.phase)*.12})}
+ if(!near)document.querySelector('#hint').textContent='حرّك عصا التحكم، واسحب يمين الشاشة لتغيير اتجاه النظر';
+ interact.style.display=near?'block':'none';
 }
-requestAnimationFrame(animate);
-
-$('enter').onclick=()=>{
- $('start').style.display='none';
- // طلب وضع ملء الشاشة عند دعم المتصفح
- if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}
- speak('أهلاً بيك في عالم الأذكياء. يلا نبدأ المغامرة!');
-};
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+let prev=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev)/1000,.04);prev=now;update(dt,now/1000);renderer.render(scene,camera)}requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+document.querySelector('#loading').style.display='none';
 </script>
 </body>
 </html>
